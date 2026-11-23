@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manual do GeoCorrente</title>
+    <meta name="description" content="Como consultar o mapa e enviar pontos ao GeoCorrente." />
+    <style>
+      :root {
+        --fundo: #f6f7f4;
+        --superficie: #ffffff;
+        --texto: #1f2a24;
+        --texto-suave: #58645d;
+        --borda: #d5dad3;
+        --primaria: #1f6b4f;
+        --primaria-escura: #17523c;
+        --destaque-fundo: #e6f3ec;
+        --aviso-fundo: #fff6e0;
+        --aviso-borda: #e0c37a;
+        --cemiterio: #5b4a8a;
+        --parque: #b4530f;
+        color-scheme: light;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.6;
+        color: var(--texto);
+        background: var(--fundo);
+      }
+
+      a {
+        color: var(--primaria-escura);
+      }
+
+      .topo {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--superficie);
+        border-bottom: 1px solid var(--borda);
+      }
+
+      .topo-conteudo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 12px 16px;
+      }
+
+      .marca {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primaria-escura);
+      }
+
+      .botao {
+        display: inline-block;
+        padding: 8px 16px;
+        font-weight: 600;
+        color: #fff;
+        text-decoration: none;
+        background: var(--primaria);
+        border-radius: 6px;
+      }
+
+      .botao:hover,
+      .botao:focus-visible {
+        background: var(--primaria-escura);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 40px;
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+
+      .indice {
+        position: sticky;
+        top: 80px;
+        align-self: start;
+        font-size: 0.9rem;
+      }
+
+      .indice h2 {
+        margin: 0 0 8px;
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--texto-suave);
+      }
+
+      .indice ol {
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      .indice li {
+        margin-bottom: 4px;
+      }
+
+      main {
+        min-width: 0;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 2rem;
+        line-height: 1.2;
+        color: var(--primaria-escura);
+      }
+
+      .introducao {
+        margin: 0 0 32px;
+        font-size: 1.1rem;
+        color: var(--texto-suave);
+      }
+
+      section {
+        padding-top: 16px;
+        margin-bottom: 40px;
+        scroll-margin-top: 72px;
+      }
+
+      section h2 {
+        margin: 0 0 12px;
+        font-size: 1.4rem;
+        line-height: 1.3;
+      }
+
+      h3 {
+        margin: 24px 0 8px;
+        font-size: 1.05rem;
+      }
+
+      ol.passos {
+        padding-left: 24px;
+      }
+
+      ol.passos li {
+        margin-bottom: 6px;
+      }
+
+      figure {
+        margin: 20px 0;
+      }
+
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: var(--superficie);
+        border: 1px solid var(--borda);
+        border-radius: 8px;
+      }
+
+      figure.celular img {
+        max-width: 320px;
+      }
+
+      figcaption {
+        margin-top: 8px;
+        font-size: 0.875rem;
+        color: var(--texto-suave);
+      }
+
+      .nota {
+        padding: 12px 16px;
+        margin: 16px 0;
+        background: var(--destaque-fundo);
+        border-left: 4px solid var(--primaria);
+        border-radius: 4px;
+      }
+
+      .nota.aviso {
+        background: var(--aviso-fundo);
+        border-left-color: var(--aviso-borda);
+      }
+
+      .nota p {
+        margin: 0;
+      }
+
+      .tabela {
+        overflow-x: auto;
+        margin: 16px 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+        background: var(--superficie);
+      }
+
+      th,
+      td {
+        padding: 8px 12px;
+        text-align: left;
+        vertical-align: top;
+        border: 1px solid var(--borda);
+      }
+
+      th {
+        background: var(--fundo);
+      }
+
+      .simbolo {
+        display: inline-grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        margin-right: 6px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #fff;
+        vertical-align: middle;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 1px var(--borda);
+      }
+
+      .simbolo-cemiterio {
+        background: var(--cemiterio);
+        border-radius: 5px;
+      }
+
+      .simbolo-parque {
+        background: var(--parque);
+        border-radius: 50%;
+      }
+
+      kbd {
+        padding: 1px 6px;
+        font-family: inherit;
+        font-size: 0.9em;
+        background: var(--superficie);
+        border: 1px solid var(--borda);
+        border-radius: 4px;
+      }
+
+      dl dt {
+        margin-top: 16px;
+        font-weight: 650;
+      }
+
+      dl dd {
+        margin: 4px 0 0;
+      }
+
+      footer {
+        padding: 24px 16px;
+        font-size: 0.875rem;
+        text-align: center;
+        color: var(--texto-suave);
+        border-top: 1px solid var(--borda);
+      }
+
+      @media (max-width: 800px) {
+        .layout {
+          grid-template-columns: 1fr;
+          gap: 24px;
+          padding-top: 24px;
+        }
+
+        .indice {
+          position: static;
+          padding: 16px;
+          background: var(--superficie);
+          border: 1px solid var(--borda);
+          border-radius: 8px;
+        }
+
+        h1 {
+          font-size: 1.6rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topo">
+      <div class="topo-conteudo">
+        <p class="marca">GeoCorrente</p>
+        <a class="botao" href="/">Voltar ao mapa</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="indice" aria-label="Sumário">
+        <h2>Neste manual</h2>
+        <ol>
+          <li><a href="#abrir">Abrir o mapa</a></li>
+          <li><a href="#navegar">Navegar no mapa</a></li>
+          <li><a href="#filtrar">Filtrar por categoria</a></li>
+          <li><a href="#detalhes">Ver os detalhes de um ponto</a></li>
+          <li><a href="#cemiterio">Cadastrar um cemitério</a></li>
+          <li><a href="#parque">Cadastrar um parque de vaquejada</a></li>
+          <li><a href="#celular">Usar a localização do celular</a></li>
+          <li><a href="#mensagens">Mensagens do sistema</a></li>
+          <li><a href="#duvidas">Perguntas frequentes</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <h1>Manual de uso</h1>
+        <p class="introducao">
+          O GeoCorrente é um mapa colaborativo de cemitérios informais e parques de vaquejada em Corrente (PI) e
+          nos municípios vizinhos. Qualquer pessoa pode consultar o mapa e sugerir novos pontos, sem criar conta.
+          Cada sugestão é conferida pela equipe antes de aparecer para o público.
+        </p>
+
+        <div class="nota aviso">
+          <p>As imagens deste manual usam <strong>dados fictícios</strong>, apenas para demonstração.</p>
+        </div>
+
+        <section id="abrir">
+          <h2>1. Abrir o mapa</h2>
+          <p>
+            Acesse o GeoCorrente pelo navegador do computador ou do celular. A tela mostra o painel lateral à
+            esquerda e o mapa à direita.
+          </p>
+          <figure>
+            <img src="img/01-tela-inicial.png" alt="Tela inicial com o painel lateral e o mapa de Corrente" width="2880" height="1800" loading="lazy" />
+            <figcaption>Tela inicial do GeoCorrente.</figcaption>
+          </figure>
+          <p>O painel tem três blocos:</p>
+          <ol class="passos">
+            <li><strong>Mostrar no mapa:</strong> as categorias e quantos pontos aprovados existem em cada uma.</li>
+            <li><strong>Contribua com um ponto:</strong> instruções e o botão <strong>Usar minha localização</strong>.</li>
+            <li><strong>Mensagens:</strong> avisos como “Ainda não há pontos aprovados.”</li>
+          </ol>
+        </section>
+
+        <section id="navegar">
+          <h2>2. Navegar no mapa</h2>
+          <div class="tabela">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ação</th>
+                  <th>No computador</th>
+                  <th>No celular</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Aproximar</td>
+                  <td>Botão <kbd>+</kbd> ou rodinha do mouse para frente</td>
+                  <td>Afaste dois dedos na tela</td>
+                </tr>
+                <tr>
+                  <td>Afastar</td>
+                  <td>Botão <kbd>−</kbd> ou rodinha do mouse para trás</td>
+                  <td>Junte dois dedos na tela</td>
+                </tr>
+                <tr>
+                  <td>Mover</td>
+                  <td>Clique, segure e arraste</td>
+                  <td>Arraste com um dedo</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            O mapa cobre Corrente, Cristalândia do Piauí, Parnaguá, Riacho Frio, São Gonçalo do Gurguéia,
+            Sebastião Barros e Formosa do Rio Preto (BA).
+          </p>
+        </section>
+
+        <section id="filtrar">
+          <h2>3. Filtrar por categoria</h2>
+          <p>Cada categoria tem um símbolo próprio:</p>
+          <div class="tabela">
+            <table>
+              <thead>
+                <tr>
+                  <th>Símbolo</th>
+                  <th>Categoria</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="simbolo simbolo-cemiterio" aria-hidden="true">✝</span> Quadrado roxo com cruz</td>
+                  <td>Cemitério</td>
+                </tr>
+                <tr>
+                  <td><span class="simbolo simbolo-parque" aria-hidden="true">U</span> Círculo laranja com a letra U</td>
+                  <td>Parque de vaquejada</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ol class="passos">
+            <li>Para esconder uma categoria, desmarque a caixa ao lado do nome dela em <strong>Mostrar no mapa</strong>.</li>
+            <li>Para que os pontos voltem, marque a caixa de novo.</li>
+          </ol>
+          <p>O número à direita de cada categoria mostra o total de pontos aprovados.</p>
+          <figure>
+            <img src="img/02-mapa-com-pontos.png" alt="Mapa com três cemitérios e três parques de vaquejada" width="2880" height="1800" loading="lazy" />
+            <figcaption>Mapa com cemitérios e parques de vaquejada.</figcaption>
+          </figure>
+        </section>
+
+        <section id="detalhes">
+          <h2>4. Ver os detalhes de um ponto</h2>
+          <ol class="passos">
+            <li>Clique ou toque em um símbolo no mapa.</li>
+            <li>Uma janela mostra a categoria, o nome ou ponto de referência, a descrição e as informações específicas.</li>
+            <li>Para fechar, clique no <kbd>×</kbd> ou em outra área do mapa.</li>
+          </ol>
+          <figure>
+            <img src="img/03-detalhes-do-ponto.png" alt="Janela de detalhes de um parque de vaquejada aberta sobre o mapa" width="2880" height="1800" loading="lazy" />
+            <figcaption>Detalhes de um parque de vaquejada.</figcaption>
+          </figure>
+          <div class="nota">
+            <p>
+              <strong>Exemplo:</strong> no parque da imagem, a janela informa que ele está <strong>Ativo</strong>,
+              comporta cerca de <strong>1.200 pessoas</strong> e tem <strong>arquibancada, currais e banheiros</strong>.
+              Para cemitérios, a janela mostra a área estimada e se o local ainda está em uso. Quando houver fotos
+              aprovadas, elas aparecem no fim da janela.
+            </p>
+          </div>
+        </section>
+
+        <section id="cemiterio">
+          <h2>5. Cadastrar um cemitério</h2>
+          <ol class="passos">
+            <li>Aproxime o mapa até enxergar bem o local.</li>
+            <li>
+              Clique no ponto exato do cemitério. Um marcador azul com <strong>+</strong> aparece, e o painel passa
+              a mostrar o formulário <strong>Novo registro</strong> com as coordenadas.
+            </li>
+            <li>Se errou o lugar, clique em outro ponto do mapa. As coordenadas são atualizadas.</li>
+            <li>Em <strong>Categoria</strong>, mantenha <strong>Cemitério</strong>.</li>
+            <li>Preencha <strong>Ponto de referência</strong>. Exemplo: “Estrada para o povoado Vereda, depois da ponte”.</li>
+            <li>
+              Preencha <strong>Descrição e observações ambientais</strong>. Exemplo: “Local próximo a curso d'água,
+              sem coleta de resíduos”.
+            </li>
+            <li>Se souber, informe a <strong>Área estimada em m²</strong>. Exemplo: <code>800</code>.</li>
+            <li>Em <strong>Ainda está em uso?</strong>, escolha Sim, Não ou Não sei informar.</li>
+            <li>Se tiver fotos, clique em <strong>Escolher arquivos</strong> e selecione até 5 imagens.</li>
+            <li>Clique em <strong>Enviar para análise</strong>.</li>
+          </ol>
+          <figure>
+            <img src="img/04-cadastro-cemiterio.png" alt="Formulário de novo registro preenchido com a categoria Cemitério" width="2880" height="1876" loading="lazy" />
+            <figcaption>Formulário preenchido para um cemitério.</figcaption>
+          </figure>
+          <p>Campos obrigatórios: <strong>Ponto de referência</strong> e <strong>Descrição</strong>. Os demais são opcionais.</p>
+        </section>
+
+        <section id="parque">
+          <h2>6. Cadastrar um parque de vaquejada</h2>
+          <ol class="passos">
+            <li>Clique no local do parque no mapa.</li>
+            <li>
+              Em <strong>Categoria</strong>, escolha <strong>Parque de vaquejada</strong>. Os campos de cemitério
+              somem e aparecem os campos do parque.
+            </li>
+            <li>
+              Preencha <strong>Ponto de referência</strong> e <strong>Descrição</strong>. Exemplo de descrição:
+              “Ruído em dias de evento e resíduos sem destinação definida”.
+            </li>
+            <li>
+              Preencha os campos opcionais que souber: <strong>Nome do parque</strong>, <strong>Funcionamento</strong>
+              (Ativo, Inativo ou Não sei informar), <strong>Capacidade estimada de público</strong> (exemplo:
+              <code>1200</code>) e <strong>Estrutura disponível</strong> (exemplo: “Arquibancada, currais e banheiros”).
+            </li>
+            <li>Anexe fotos, se tiver.</li>
+            <li>Clique em <strong>Enviar para análise</strong>.</li>
+          </ol>
+          <figure>
+            <img src="img/05-cadastro-parque-vaquejada.png" alt="Formulário de novo registro preenchido com a categoria Parque de vaquejada" width="2880" height="2252" loading="lazy" />
+            <figcaption>Formulário preenchido para um parque de vaquejada.</figcaption>
+          </figure>
+          <h3>Regras para fotos</h3>
+          <ul>
+            <li>Até 5 fotos por registro.</li>
+            <li>Formatos JPG, PNG ou WebP, com no máximo 5 MB cada.</li>
+            <li>Não fotografe pessoas nem nomes em túmulos.</li>
+          </ul>
+        </section>
+
+        <section id="celular">
+          <h2>7. Usar a localização do celular</h2>
+          <p>Quando você estiver no próprio local, o celular pode marcar o ponto automaticamente.</p>
+          <ol class="passos">
+            <li>Abra o GeoCorrente no navegador do celular. O mapa aparece no alto e o painel logo abaixo.</li>
+            <li>Toque em <strong>Usar minha localização</strong>.</li>
+            <li>Quando o navegador perguntar, toque em <strong>Permitir</strong>.</li>
+            <li>O mapa se aproxima da sua posição e o formulário <strong>Novo registro</strong> é aberto.</li>
+            <li>Preencha os campos como nas seções 5 ou 6 e envie.</li>
+          </ol>
+          <figure class="celular">
+            <img src="img/06-celular.png" alt="GeoCorrente no celular, com o mapa no alto e o painel abaixo" width="1170" height="2532" loading="lazy" />
+            <figcaption>GeoCorrente aberto no celular.</figcaption>
+          </figure>
+          <div class="nota">
+            <p>
+              Para mais precisão, ative o GPS e fique ao ar livre. Se a localização não for obtida, toque no mapa
+              para marcar o ponto manualmente.
+            </p>
+          </div>
+        </section>
+
+        <section id="mensagens">
+          <h2>8. Mensagens do sistema</h2>
+          <div class="tabela">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mensagem</th>
+                  <th>O que significa</th>
+                  <th>O que fazer</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Registro enviado. Ele aparecerá no mapa depois da análise da equipe.</td>
+                  <td>O envio deu certo.</td>
+                  <td>Nada. O ponto aparece depois de aprovado.</td>
+                </tr>
+                <tr>
+                  <td>A coordenada está fora de Corrente (PI) e dos municípios vizinhos.</td>
+                  <td>O ponto marcado fica fora da área atendida.</td>
+                  <td>Clique em um local dentro dos municípios aceitos.</td>
+                </tr>
+                <tr>
+                  <td>Revise os campos destacados.</td>
+                  <td>Algum campo tem problema.</td>
+                  <td>Corrija os campos com texto em vermelho.</td>
+                </tr>
+                <tr>
+                  <td>Selecione no máximo 5 fotos. / Cada foto deve ter no máximo 5 MB.</td>
+                  <td>Fotos acima do limite.</td>
+                  <td>Escolha menos fotos ou imagens menores.</td>
+                </tr>
+                <tr>
+                  <td>Sem conexão com o servidor. Tente novamente.</td>
+                  <td>Falha de internet ou servidor fora do ar.</td>
+                  <td>Verifique a conexão e envie de novo.</td>
+                </tr>
+                <tr>
+                  <td>Não foi possível carregar os pontos do mapa.</td>
+                  <td>O mapa não conseguiu buscar os pontos.</td>
+                  <td>Clique em <strong>Tentar novamente</strong>.</td>
+                </tr>
+                <tr>
+                  <td>Não foi possível obter sua localização.</td>
+                  <td>O GPS foi negado ou não respondeu.</td>
+                  <td>Permita a localização ou marque o ponto no mapa.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="duvidas">
+          <h2>9. Perguntas frequentes</h2>
+          <dl>
+            <dt>Preciso criar uma conta para enviar um ponto?</dt>
+            <dd>Não. O envio é aberto ao público. Existe apenas um limite de envios por conexão para evitar abusos.</dd>
+
+            <dt>Por que meu ponto ainda não aparece no mapa?</dt>
+            <dd>Todo envio fica pendente até que a equipe confira as informações e as fotos.</dd>
+
+            <dt>Posso corrigir um ponto que já enviei?</dt>
+            <dd>Ainda não. Envie um novo registro explicando a correção na descrição, e a equipe tratará o anterior como duplicado.</dd>
+
+            <dt>Quem pode ver os dados enviados?</dt>
+            <dd>Apenas pontos aprovados ficam públicos no mapa. Os dados internos da análise nunca são exibidos.</dd>
+          </dl>
+        </section>
+      </main>
+    </div>
+
+    <footer>GeoCorrente · Mapeamento colaborativo de Corrente (PI) e municípios vizinhos</footer>
+  </body>
+</html>
