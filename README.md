@@ -78,6 +78,7 @@ O fluxo principal está funcionando de ponta a ponta:
 - **Mapa e envio público:** o mapa carrega os pontos aprovados e o formulário envia novos registros (que entram como `PENDENTE`).
 - **API REST** de `docs/API.md` implementada sob `/api/v1/`: rotas públicas, autenticação por token, moderação e relatórios (estatísticas em JSON, CSV e PDF).
 - **Moderação pelo painel** do Django (`/admin/`): aprovar, rejeitar com motivo, reabrir, corrigir registros e remover fotos impróprias. O grupo `moderadores` é criado pelas migrações já com as permissões necessárias.
+- **Área da equipe no site** (`/moderacao`): mesma moderação e os relatórios em uma interface própria do front-end, com login por token, filtros (status, categoria, município, busca) e exportação em CSV e PDF.
 
 O passo a passo de administração e moderação está em [docs/MANUAL_DE_USO.md](docs/MANUAL_DE_USO.md).
 

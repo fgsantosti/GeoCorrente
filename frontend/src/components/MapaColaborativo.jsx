@@ -4,6 +4,7 @@ import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 're
 
 import { CATEGORIAS, CEMITERIO, LISTA_CATEGORIAS } from '../constants/categorias.js';
 import { listarRegistros } from '../services/api.js';
+import { navegar } from '../navegacao.js';
 import FormularioRegistro from './FormularioRegistro.jsx';
 
 const CENTRO_CORRENTE = [-10.441, -45.162];
@@ -203,6 +204,17 @@ export default function MapaColaborativo() {
             Manual de uso
           </a>
         </header>
+
+        <a
+          className="link-equipe"
+          href="/moderacao"
+          onClick={(evento) => {
+            evento.preventDefault();
+            navegar('/moderacao');
+          }}
+        >
+          Área da equipe
+        </a>
 
         {aviso && (
           <p className={`alerta alerta-${aviso.tipo}`} role="status">

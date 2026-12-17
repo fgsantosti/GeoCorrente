@@ -11,8 +11,14 @@ from django.db import transaction
 from django.db.models import Count
 from django.http import HttpResponse
 from rest_framework import status
+from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
-from rest_framework.decorators import api_view, permission_classes, throttle_classes
+from rest_framework.decorators import (
+    api_view,
+    authentication_classes,
+    permission_classes,
+    throttle_classes,
+)
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.generics import get_object_or_404
 from rest_framework.pagination import PageNumberPagination
@@ -49,6 +55,9 @@ from .serializers import (
 class RegistrosPublicosView(APIView):
     """GET lista o mapa em GeoJSON; POST recebe um envio do público."""
 
+    # Rota totalmente pública: sem autenticação, o envio (POST) não passa pela
+    # verificação de CSRF que a autenticação por sessão exigiria.
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def get_throttles(self):
@@ -89,6 +98,7 @@ class RegistrosPublicosView(APIView):
 
 
 class RegistroPublicoDetailView(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def get(self, request, pk):
@@ -103,6 +113,7 @@ class RegistroPublicoDetailView(APIView):
 
 
 class MunicipiosView(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def get(self, request):
@@ -125,6 +136,7 @@ def _dados_do_usuario(usuario):
 
 
 @api_view(["POST"])
+@authentication_classes([])  # login é por token; sem sessão, não há verificação de CSRF
 @permission_classes([AllowAny])
 @throttle_classes([LoginThrottle])
 def login_view(request):
@@ -142,6 +154,7 @@ def login_view(request):
 
 
 @api_view(["POST"])
+@authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def logout_view(request):
     Token.objects.filter(user=request.user).delete()
@@ -149,6 +162,7 @@ def logout_view(request):
 
 
 @api_view(["GET"])
+@authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def me_view(request):
     return Response(_dados_do_usuario(request.user))

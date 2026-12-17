@@ -24,8 +24,9 @@ Ele tem duas partes:
   - [1.9 Moderar os pontos enviados](#19-moderar-os-pontos-enviados)
   - [1.10 Corrigir um registro pelo painel](#110-corrigir-um-registro-pelo-painel)
   - [1.11 Gerar relatórios para a Prefeitura](#111-gerar-relatórios-para-a-prefeitura)
-  - [1.12 Encerrar a sessão](#112-encerrar-a-sessão)
-  - [1.13 O que ainda está em desenvolvimento](#113-o-que-ainda-está-em-desenvolvimento)
+  - [1.12 Área da equipe no site](#112-área-da-equipe-no-site)
+  - [1.13 Encerrar a sessão](#113-encerrar-a-sessão)
+  - [1.14 O que ainda está em desenvolvimento](#114-o-que-ainda-está-em-desenvolvimento)
 - [Parte 2. Usuários](#parte-2-usuários)
   - [2.1 Abrir o mapa](#21-abrir-o-mapa)
   - [2.2 Navegar no mapa](#22-navegar-no-mapa)
@@ -43,6 +44,7 @@ Ele tem duas partes:
 |---|---|---|
 | Mapa colaborativo | `http://localhost:5173` | Qualquer pessoa |
 | Manual para usuários | `http://localhost:5173/manual/index.html` | Qualquer pessoa |
+| Área da equipe (site) | `http://localhost:5173/moderacao` | Administrador e moderadores |
 | Painel administrativo | `http://localhost:8000/admin/` | Administrador e moderadores |
 
 Os endereços acima valem para o ambiente de desenvolvimento, conforme o [README](../README.md). Em um servidor de produção, troque `localhost` pelo domínio definido pela equipe.
@@ -196,6 +198,8 @@ Clique em **Usuários** no painel inicial para ver todas as contas. A coluna **M
 
 Cada ponto enviado pela população entra como **pendente** e só aparece no mapa depois de aprovado. A moderação é feita no bloco **Mapeamento › Registros**.
 
+> Prefere uma tela mais simples? A mesma moderação está disponível na **Área da equipe no site** (seção [1.12](#112-área-da-equipe-no-site)).
+
 **Abrir a fila**
 
 1. No painel inicial, clique em **Registros**, no bloco **Mapeamento**.
@@ -256,19 +260,45 @@ http://localhost:8000/api/v1/relatorios/registros.csv?categoria=CEMITERIO&munici
 
 Sem o filtro `municipio`, o relatório inclui Corrente e todos os vizinhos. Esses endereços exigem um moderador logado; uma pessoa sem acesso recebe erro.
 
-## 1.12 Encerrar a sessão
+## 1.12 Área da equipe no site
+
+Além do painel do Django, a equipe pode moderar e consultar relatórios por uma página própria no site, com uma interface mais simples. As duas formas usam os mesmos dados; use a que preferir.
+
+**Entrar**
+
+1. Abra `http://localhost:5173/moderacao` (ou clique em **Área da equipe**, no painel do mapa público).
+2. Informe o usuário e a senha de um moderador ou do administrador e clique em **Entrar**.
+3. Para sair, use **Sair**, no topo. O link **Ver o mapa** volta à página pública.
+
+A conta precisa ser **Membro da equipe** e estar no grupo `moderadores`, as mesmas condições do painel (seções [1.6](#16-conferir-o-grupo-moderadores) e [1.7](#17-cadastrar-um-moderador)).
+
+**Aba "Fila de moderação"**
+
+- Filtre por **status** (Pendentes, Aprovados, Rejeitados ou Todos), **categoria**, **município** e por **busca** de texto.
+- Clique em um ponto da lista para abri-lo à direita: mapa com a localização, todos os dados e as fotos.
+- Use os botões **Aprovar**, **Rejeitar** (abre um campo para o motivo) ou **Reabrir**. A decisão vale na hora e também aparece no painel do Django.
+
+**Aba "Relatórios"**
+
+- Filtre por categoria, município e período (**De** / **Até**).
+- A tela mostra o total de pontos aprovados, os totais por categoria, a situação de cemitérios e parques e uma tabela por município.
+- Os botões **Baixar planilha (CSV)** e **Baixar relatório (PDF)** geram os arquivos com os filtros escolhidos.
+
+Assim como no painel, os relatórios consideram apenas pontos aprovados.
+
+## 1.13 Encerrar a sessão
 
 Clique em **Encerrar sessão** no topo do painel. Faça isso sempre que usar um computador compartilhado.
 
 ![Confirmação de sessão encerrada](capturas/a08-sair.png)
 
-## 1.13 O que ainda está em desenvolvimento
+## 1.14 O que ainda está em desenvolvimento
 
-O mapa, o envio público, a moderação pelo painel e os relatórios já funcionam. Ainda estão previstos, mas não prontos:
+O mapa, o envio público, a moderação (pelo painel e pela área do site) e os relatórios já funcionam. Ainda estão previstos, mas não prontos:
 
 | Item | Situação | Observação |
 |---|---|---|
-| **Telas gráficas de relatório** | Os relatórios saem como arquivo (CSV, PDF) ou dados (JSON) por endereço; ainda não há um painel com gráficos. | Seção [1.11](#111-gerar-relatórios-para-a-prefeitura). |
+| **Gráficos nos relatórios** | A área da equipe mostra totais e tabelas, e exporta CSV e PDF; ainda não há gráficos. | Seção [1.12](#112-área-da-equipe-no-site). |
 | **Marcar duplicatas na rejeição** | A API localiza pontos próximos e permite registrar de qual ponto um é duplicata; no painel, a rejeição guarda só o motivo. | Especificado em [API.md](API.md). |
 | **Correção pelo próprio autor** | Quem envia um ponto não pode editá-lo depois; a correção é feita pela moderação. | Ver Perguntas frequentes. |
 
