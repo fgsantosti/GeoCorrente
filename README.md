@@ -20,6 +20,13 @@ GeoCorrente/
 │   └── apps/
 │       └── mapeamento/
 │           ├── models.py       # Municipio, Registro, FotoRegistro, HistoricoModeracao
+│           ├── serializers.py  # GeoJSON público, escrita e moderação
+│           ├── views.py        # Rotas públicas, autenticação, moderação e relatórios
+│           ├── urls.py         # Mapeamento das rotas sob /api/v1/
+│           ├── permissions.py  # Perfil de moderador (grupo moderadores)
+│           ├── filtros.py      # Filtros de categoria, município, bbox e período
+│           ├── throttling.py   # Limites por IP no envio e no login
+│           ├── admin.py        # Painel de moderação (aprovar, rejeitar, reabrir)
 │           ├── dados/          # Limites municipais do IBGE
 │           ├── tests.py
 │           └── migrations/
@@ -66,4 +73,12 @@ docker compose run --rm backend python manage.py test
 
 ## Estado atual
 
-Os modelos, a migração e a interface do mapa estão prontos. As rotas de `docs/API.md` ainda precisam ser implementadas, e até lá o mapa mostra um aviso de erro ao carregar os pontos e o formulário não consegue enviar registros.
+O fluxo principal está funcionando de ponta a ponta:
+
+- **Mapa e envio público:** o mapa carrega os pontos aprovados e o formulário envia novos registros (que entram como `PENDENTE`).
+- **API REST** de `docs/API.md` implementada sob `/api/v1/`: rotas públicas, autenticação por token, moderação e relatórios (estatísticas em JSON, CSV e PDF).
+- **Moderação pelo painel** do Django (`/admin/`): aprovar, rejeitar com motivo, reabrir, corrigir registros e remover fotos impróprias. O grupo `moderadores` é criado pelas migrações já com as permissões necessárias.
+
+O passo a passo de administração e moderação está em [docs/MANUAL_DE_USO.md](docs/MANUAL_DE_USO.md).
+
+Ainda previstos, mas não prontos: telas gráficas de relatório (hoje os relatórios saem por endereço, como arquivo ou JSON), marcação de duplicatas na tela de rejeição e correção de pontos pelo próprio autor.

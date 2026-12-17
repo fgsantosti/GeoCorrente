@@ -1,11 +1,11 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    # As rotas de docs/API.md entram aqui, sob o prefixo /api/v1/.
+    path("api/v1/", include("apps.mapeamento.urls")),
 ]
 
 if settings.DEBUG:

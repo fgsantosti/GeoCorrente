@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.gis",
     "rest_framework",
+    "rest_framework.authtoken",
     "apps.mapeamento",
 ]
 
@@ -93,4 +94,14 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Cada rota pública deve liberar o acesso de forma explícita.
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    # Sem paginação global: o GeoJSON público precisa sair inteiro. A fila de
+    # moderação ativa a paginação na própria view.
+    "DEFAULT_THROTTLE_RATES": {
+        "envio_registro": os.environ.get("GEOCORRENTE_LIMITE_ENVIO", "30/hour"),
+        "login": os.environ.get("GEOCORRENTE_LIMITE_LOGIN", "10/min"),
+    },
 }

@@ -1,0 +1,21 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p>O motivo abaixo será registrado no histórico de cada ponto rejeitado.</p>
+<form method="post">{% csrf_token %}
+  {% for id in selecionados %}
+    <input type="hidden" name="_selected_action" value="{{ id }}">
+  {% endfor %}
+  <input type="hidden" name="action" value="rejeitar">
+  <ul>
+    {% for registro in registros %}<li>{{ registro }}</li>{% endfor %}
+  </ul>
+  <p>
+    <label for="id_motivo">Motivo da rejeição:</label><br>
+    <textarea id="id_motivo" name="motivo" rows="3" cols="60" required></textarea>
+  </p>
+  <div class="submit-row">
+    <input type="submit" name="aplicar" value="Rejeitar" class="default">
+    <a href="{% url 'admin:mapeamento_registro_changelist' %}" class="button cancel-link">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

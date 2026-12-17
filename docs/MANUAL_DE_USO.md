@@ -4,7 +4,7 @@ Este manual explica como usar o GeoCorrente, a plataforma colaborativa que mapei
 
 Ele tem duas partes:
 
-- **Parte 1, Administração:** primeiro acesso, troca de senha, cadastro de moderadores e encerramento da sessão. É destinada à equipe técnica.
+- **Parte 1, Administração:** primeiro acesso, troca de senha, cadastro de moderadores, moderação dos pontos enviados, relatórios para a Prefeitura e encerramento da sessão. É destinada à equipe técnica.
 - **Parte 2, Usuários:** consulta ao mapa e envio de novos pontos. É a mesma orientação publicada para o público em `http://localhost:5173/manual/index.html`.
 
 > **Este arquivo contém a senha inicial do administrador.** Não o publique em sites, grupos de mensagens ou repositórios abertos. A página pública do manual não traz nenhuma credencial.
@@ -21,8 +21,11 @@ Ele tem duas partes:
   - [1.6 Conferir o grupo moderadores](#16-conferir-o-grupo-moderadores)
   - [1.7 Cadastrar um moderador](#17-cadastrar-um-moderador)
   - [1.8 Gerenciar usuários existentes](#18-gerenciar-usuários-existentes)
-  - [1.9 Encerrar a sessão](#19-encerrar-a-sessão)
-  - [1.10 Módulos previstos que ainda não estão disponíveis](#110-módulos-previstos-que-ainda-não-estão-disponíveis)
+  - [1.9 Moderar os pontos enviados](#19-moderar-os-pontos-enviados)
+  - [1.10 Corrigir um registro pelo painel](#110-corrigir-um-registro-pelo-painel)
+  - [1.11 Gerar relatórios para a Prefeitura](#111-gerar-relatórios-para-a-prefeitura)
+  - [1.12 Encerrar a sessão](#112-encerrar-a-sessão)
+  - [1.13 O que ainda está em desenvolvimento](#113-o-que-ainda-está-em-desenvolvimento)
 - [Parte 2. Usuários](#parte-2-usuários)
   - [2.1 Abrir o mapa](#21-abrir-o-mapa)
   - [2.2 Navegar no mapa](#22-navegar-no-mapa)
@@ -76,11 +79,10 @@ docker compose exec \
 
 A resposta esperada é `Superuser created successfully.` Se aparecer `That username is already taken`, o administrador já existe e você pode ir para a seção 1.3.
 
-**Passo 2.** Crie o grupo `moderadores`, usado pelas regras de acesso da API:
+**Passo 2.** Nada a fazer: o grupo `moderadores` é criado automaticamente pelas migrações, já com as permissões do painel de moderação. Para conferir, veja a seção [1.6](#16-conferir-o-grupo-moderadores). Se precisar recriá-lo, use:
 
 ```bash
-docker compose exec backend python manage.py shell -c \
-  "from django.contrib.auth.models import Group; Group.objects.get_or_create(name='moderadores')"
+docker compose exec backend python manage.py migrate mapeamento
 ```
 
 **Alternativa interativa.** Se preferir escolher outra senha desde o início, use `docker compose exec backend python manage.py createsuperuser` e responda às perguntas. Nesse caso, o sistema recusa senhas curtas, comuns ou só com números.
@@ -102,10 +104,15 @@ Depois do login, o painel mostra os módulos disponíveis e, à direita, as suas
 
 ![Painel inicial da administração](capturas/a02-painel-inicial.png)
 
+> A imagem acima é de uma versão anterior. O painel atual mostra também o bloco **Mapeamento**, com **Registros** e **Municípios**.
+
 | Área | Para que serve |
 |---|---|
 | **Grupos** | Conjuntos de permissões. O grupo `moderadores` identifica quem pode moderar registros. |
 | **Usuários** | Contas que acessam o painel e as rotas protegidas da API. |
+| **Registros** (bloco **Mapeamento**) | Pontos enviados pela população. É aqui que você modera: aprova, rejeita e reabre. Veja a seção [1.9](#19-moderar-os-pontos-enviados). |
+| **Municípios** (bloco **Mapeamento**) | Corrente e os vizinhos, só para consulta. |
+| **Tokens** (bloco **Token de autenticação**) | Chaves de acesso à API. Criadas automaticamente no login; normalmente não é preciso mexer. |
 | **Ações recentes** | Histórico das últimas alterações feitas por você. |
 | **Ver o site** (topo) | Abre a página inicial configurada no Django. |
 | **Alterar senha** (topo) | Troca a senha da conta atual. |
@@ -138,7 +145,9 @@ docker compose exec backend python manage.py changepassword admin
 
 ![Lista de grupos com o grupo moderadores](capturas/a04-grupos.png)
 
-Se ele não existir, clique em **Adicionar grupo**, digite `moderadores` no nome, exatamente assim, em letras minúsculas, e clique em **Salvar**. As rotas de moderação descritas em [API.md](API.md) reconhecem moderadores por esse nome.
+O grupo já vem criado pelas migrações, com as permissões necessárias para moderar no painel (ver, corrigir e aprovar registros, ajustar legendas e remover fotos impróprias). As rotas de moderação descritas em [API.md](API.md) também reconhecem os moderadores por esse nome.
+
+Se, por algum motivo, o grupo não aparecer, recrie-o com `docker compose exec backend python manage.py migrate mapeamento`. Evite criá-lo à mão: um grupo vazio não concede as permissões do painel, e o moderador ficaria sem ver a seção Registros.
 
 ## 1.7 Cadastrar um moderador
 
@@ -158,7 +167,7 @@ Moderadores são as pessoas da equipe que vão revisar os pontos enviados pela p
 
 1. Em **Informações pessoais**, preencha nome, sobrenome e e-mail.
 2. Em **Permissões**, deixe **Ativo** marcado.
-3. Marque **Membro da equipe** se a pessoa também precisar entrar neste painel. Para usar só as rotas de moderação da API, isso não é necessário.
+3. Marque **Membro da equipe**. É esse campo que permite entrar no painel para moderar os pontos (seção [1.9](#19-moderar-os-pontos-enviados)). Sem ele, a conta serviria apenas para as rotas de moderação da API.
 4. Deixe **Status de superusuário** desmarcado. Só o administrador principal deve ter acesso total.
 5. Em **Grupos**, selecione **moderadores** na caixa da esquerda e clique na seta para a direita.
 6. Role até o fim da página e clique em **Salvar**.
@@ -183,23 +192,85 @@ Clique em **Usuários** no painel inicial para ver todas as contas. A coluna **M
 
 > **Prefira desativar a excluir.** Cada decisão de moderação guarda quem a tomou. Ao desmarcar **Ativo**, a pessoa perde o acesso e o histórico continua mostrando o nome dela. Se a conta for excluída, esse vínculo é apagado dos registros.
 
-## 1.9 Encerrar a sessão
+## 1.9 Moderar os pontos enviados
+
+Cada ponto enviado pela população entra como **pendente** e só aparece no mapa depois de aprovado. A moderação é feita no bloco **Mapeamento › Registros**.
+
+**Abrir a fila**
+
+1. No painel inicial, clique em **Registros**, no bloco **Mapeamento**.
+2. Para ver só os pendentes, use o filtro de status, à direita, e escolha **Pendente**.
+3. A lista mostra, de cada ponto, o nome ou ponto de referência, a categoria, o status, o município e a data de envio. Use a caixa de busca para procurar por texto.
+
+**Conferir um ponto antes de decidir**
+
+Clique no registro para abri-lo. Confira a descrição, a localização no mapa e, principalmente, as **fotos**, que aparecem como miniaturas. As fotos ficam públicas junto com o ponto aprovado, então confira cada uma antes de aprovar. O **histórico de moderação** fica no fim da página. Os campos de moderação (status, quem moderou, motivo) são somente leitura: a decisão é tomada pelas ações abaixo, que registram o histórico.
+
+**Decidir**
+
+Você pode decidir por um ou vários pontos de uma vez: na lista, marque as caixas à esquerda, escolha a ação no menu **Ação**, no alto, e clique em **Ir**.
+
+| Ação | O que faz |
+|---|---|
+| **Aprovar os registros selecionados** | Publica o ponto no mapa imediatamente. |
+| **Rejeitar (pede o motivo)** | Abre uma tela pedindo o motivo, que fica guardado no histórico. O ponto não aparece no mapa. |
+| **Reabrir (volta à fila e sai do mapa)** | Devolve o ponto para "pendente" e o retira do mapa, se estava aprovado. |
+
+> Os pontos nunca são apagados pela moderação. Rejeitar preserva o registro e o motivo, para manter o histórico.
+
+**Remover uma foto imprópria**
+
+Abra o registro, localize a foto na seção **Fotos dos registros**, marque a caixa **Excluir?** ao lado dela e clique em **Salvar**. Para só corrigir a legenda, altere o campo **Legenda** e salve.
+
+## 1.10 Corrigir um registro pelo painel
+
+Às vezes o conteúdo precisa de um ajuste antes de aprovar — um ponto de referência mal escrito, a categoria errada ou a localização um pouco deslocada.
+
+1. Abra o registro na lista de **Registros**.
+2. Altere os campos de conteúdo: categoria, ponto de referência, descrição e os campos específicos da categoria. Para mover o ponto, arraste o marcador no mapa do campo **Localização**.
+3. Clique em **Salvar**.
+
+As regras são as mesmas do envio público: a categoria define quais campos valem (campos de cemitério não convivem com campos de parque), e a localização precisa estar dentro de Corrente ou dos municípios vizinhos. Se algo estiver incompatível, o painel mostra o erro e não salva.
+
+## 1.11 Gerar relatórios para a Prefeitura
+
+Os relatórios consideram **apenas pontos aprovados**. Estando logado no painel, abra os endereços abaixo em uma nova aba do mesmo navegador:
+
+| Relatório | Endereço |
+|---|---|
+| Estatísticas (totais por categoria, situação e município) | `http://localhost:8000/api/v1/relatorios/estatisticas/` |
+| Planilha CSV dos registros | `http://localhost:8000/api/v1/relatorios/registros.csv` |
+| Relatório consolidado em PDF | `http://localhost:8000/api/v1/relatorios/consolidado.pdf` |
+
+**Filtrar.** Acrescente os filtros ao fim do endereço, começando com `?` e separando vários com `&`:
+
+- `categoria=CEMITERIO` ou `categoria=PARQUE_VAQUEJADA`
+- `municipio=2202901` (código IBGE; Corrente é `2202901`). Separe vários por vírgula.
+- `de=AAAA-MM-DD` e `ate=AAAA-MM-DD` para um período.
+
+Exemplo — cemitérios de Corrente aprovados em 2026, em CSV:
+
+```text
+http://localhost:8000/api/v1/relatorios/registros.csv?categoria=CEMITERIO&municipio=2202901&de=2026-01-01&ate=2026-12-31
+```
+
+Sem o filtro `municipio`, o relatório inclui Corrente e todos os vizinhos. Esses endereços exigem um moderador logado; uma pessoa sem acesso recebe erro.
+
+## 1.12 Encerrar a sessão
 
 Clique em **Encerrar sessão** no topo do painel. Faça isso sempre que usar um computador compartilhado.
 
 ![Confirmação de sessão encerrada](capturas/a08-sair.png)
 
-## 1.10 Módulos previstos que ainda não estão disponíveis
+## 1.13 O que ainda está em desenvolvimento
 
-O banco de dados já guarda registros, fotos, municípios e o histórico de moderação, mas as telas e rotas para trabalhar com eles ainda não foram implementadas. Por isso, o painel mostra apenas **Grupos** e **Usuários**, e o mapa não consegue carregar nem enviar pontos.
+O mapa, o envio público, a moderação pelo painel e os relatórios já funcionam. Ainda estão previstos, mas não prontos:
 
-| Módulo | Situação | O que vai permitir |
+| Item | Situação | Observação |
 |---|---|---|
-| **Moderação** | Especificado em [API.md](API.md), não implementado | Ver a fila de pendentes, aprovar, rejeitar com motivo, marcar duplicatas, reabrir e remover fotos impróprias. |
-| **Relatórios** | Especificado em [API.md](API.md), não implementado | Estatísticas por categoria e município, exportação em CSV e relatório em PDF para a Prefeitura. |
-| **Registros no painel** | Modelos prontos, ainda não registrados no painel | Consultar e corrigir registros diretamente pela administração. |
-
-Quando esses módulos forem entregues, esta seção deve ser substituída pelo passo a passo correspondente.
+| **Telas gráficas de relatório** | Os relatórios saem como arquivo (CSV, PDF) ou dados (JSON) por endereço; ainda não há um painel com gráficos. | Seção [1.11](#111-gerar-relatórios-para-a-prefeitura). |
+| **Marcar duplicatas na rejeição** | A API localiza pontos próximos e permite registrar de qual ponto um é duplicata; no painel, a rejeição guarda só o motivo. | Especificado em [API.md](API.md). |
+| **Correção pelo próprio autor** | Quem envia um ponto não pode editá-lo depois; a correção é feita pela moderação. | Ver Perguntas frequentes. |
 
 ---
 
@@ -330,6 +401,9 @@ Todo envio entra como pendente. Ele só aparece depois que um moderador confere 
 
 **Posso corrigir um ponto que já enviei?**
 Ainda não há essa opção para o público. Envie um novo registro explicando a correção na descrição, e a moderação tratará o anterior como duplicata.
+
+**Sou da equipe: onde aprovo os pontos enviados?**
+No painel administrativo, em **Mapeamento › Registros**. Marque o ponto, escolha a ação **Aprovar os registros selecionados** e clique em **Ir**. O passo a passo completo está na seção [1.9](#19-moderar-os-pontos-enviados). Se você entra no painel mas não vê a seção **Registros**, sua conta precisa ser **Membro da equipe** e estar no grupo `moderadores` (seções [1.6](#16-conferir-o-grupo-moderadores) e [1.7](#17-cadastrar-um-moderador)).
 
 **Esqueci a senha do painel administrativo. E agora?**
 Peça a alguém com acesso ao servidor para executar `docker compose exec backend python manage.py changepassword <usuário>`.
