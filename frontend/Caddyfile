@@ -1,0 +1,37 @@
+# Caddy em produção: HTTPS automático (Let's Encrypt) e proxy reverso.
+# As variáveis vêm do .env.prod (DOMAIN e ACME_EMAIL).
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode gzip
+
+	# Estáticos do Django (admin, DRF) e mídias enviadas, servidos dos volumes.
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+	}
+
+	# API e painel administrativo vão para o Django (gunicorn).
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+
+	handle /admin/* {
+		reverse_proxy backend:8000
+	}
+
+	# Todo o resto é o SPA (React/Vite), com fallback para index.html.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

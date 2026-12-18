@@ -1,0 +1,14 @@
+# Estágio 1: build do SPA (Vite)
+# Debian (glibc) em vez de Alpine (musl): o Alpine tem pilha menor e o Rollup
+# falha com "Code is nested too deeply" ao transformar algumas dependências.
+FROM node:20-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json* ./
+RUN npm install
+COPY . .
+RUN npm run build
+
+# Estágio 2: Caddy serve o SPA e faz o proxy reverso para o backend
+FROM caddy:2-alpine
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/dist /srv

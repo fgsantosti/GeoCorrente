@@ -19,6 +19,20 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# Origens confiáveis para CSRF (necessário para o painel atrás do domínio em HTTPS).
+CSRF_TRUSTED_ORIGINS = [
+    origem.strip()
+    for origem in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origem.strip()
+]
+
+# Em produção o Caddy termina o TLS e repassa o esquema original neste cabeçalho.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
