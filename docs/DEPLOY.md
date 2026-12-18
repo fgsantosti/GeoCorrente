@@ -8,8 +8,11 @@ Visão geral dos serviços (`docker-compose.prod.yml`):
 
 - **db** — PostgreSQL/PostGIS, só na rede interna, com volume persistente.
 - **backend** — Django com gunicorn; aplica migrações e coleta estáticos ao subir.
-- **web** — Caddy: emite o certificado TLS, serve o front-end e faz proxy de
-  `/api` e `/admin` para o backend.
+- **web** — Caddy interno: serve o front-end e faz proxy de `/api` e `/admin`
+  para o backend, em **HTTP** numa porta interna. O TLS fica a cargo de um proxy
+  reverso na frente (ver a seção **Atrás de um proxy reverso existente**). Numa
+  VPS dedicada, sem outro proxy, suba um Caddy/NGINX na frente ou adapte o
+  `frontend/Caddyfile` para o modo com domínio e publique nas portas 80/443.
 
 > Pré-requisito: um **VPS/Cloud** (acesso root/SSH). Hospedagem compartilhada
 > não roda Docker nem PostGIS.
@@ -171,6 +174,44 @@ docker compose -f docker-compose.prod.yml restart backend
 # parar tudo
 docker compose -f docker-compose.prod.yml down
 ```
+
+## Atrás de um proxy reverso existente na VPS
+
+Se a VPS já roda outros sites atrás de um proxy reverso (ex.: um Caddy que já
+ocupa as portas 80/443), **não suba um segundo proxy**. O `web` deste projeto já
+vem pronto para esse caso: serve em HTTP e publica em `172.16.0.1:8090` (ajuste
+`WEB_BIND`/`WEB_PORT` no `.env.prod` se precisar). Basta encaminhar o domínio
+para ele no proxy que já existe.
+
+Exemplo com um **Caddy** central cujo `Caddyfile` fica em
+`/root/axioma/redirect-aureon/Caddyfile`:
+
+1. Suba o GeoCorrente (ele não disputa as portas 80/443):
+   ```bash
+   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+   ```
+2. Adicione ao fim do Caddyfile central (sem alterar os blocos existentes):
+   ```caddyfile
+   geocorrente.axiomaia.com.br {
+           encode zstd gzip
+           request_body {
+                   max_size 30MB
+           }
+           header {
+                   Strict-Transport-Security "max-age=31536000"
+                   X-Content-Type-Options "nosniff"
+                   -Server
+           }
+           reverse_proxy 172.16.0.1:8090
+   }
+   ```
+3. Recarregue o proxy a quente (não derruba os outros domínios):
+   ```bash
+   docker exec redir-crm-aureon caddy reload --config /etc/caddy/Caddyfile
+   ```
+
+O certificado do novo domínio é emitido automaticamente pelo Caddy central,
+desde que o registro **A** de `geocorrente.axiomaia.com.br` aponte para a VPS.
 
 ## Problemas comuns
 

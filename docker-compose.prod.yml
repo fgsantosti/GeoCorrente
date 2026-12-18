@@ -39,14 +39,15 @@ services:
       context: ./frontend
       dockerfile: Dockerfile.prod
     env_file: .env.prod
+    # Serve em HTTP interno e fica atrás de um proxy reverso que termina o TLS.
+    # Publica numa porta do gateway do Docker; o proxy externo encaminha o
+    # domínio para cá. Para expor direto na internet (VPS sem proxy), troque por
+    # "80:80" e "443:443" e volte o frontend/Caddyfile para o modo com domínio.
     ports:
-      - "80:80"
-      - "443:443"
+      - "${WEB_BIND:-172.16.0.1}:${WEB_PORT:-8090}:80"
     volumes:
       - static_data:/srv/static:ro
       - media_data:/srv/media:ro
-      - caddy_data:/data
-      - caddy_config:/config
     depends_on:
       - backend
     restart: unless-stopped
@@ -55,5 +56,3 @@ volumes:
   postgres_data:
   static_data:
   media_data:
-  caddy_data:
-  caddy_config:

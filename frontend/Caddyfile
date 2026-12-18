@@ -1,11 +1,10 @@
-# Caddy em produção: HTTPS automático (Let's Encrypt) e proxy reverso.
-# As variáveis vêm do .env.prod (DOMAIN e ACME_EMAIL).
+# Caddy interno do GeoCorrente.
+#
+# Este Caddy fica ATRÁS de um proxy reverso que termina o TLS (o Caddy central
+# da VPS, ou outro). Por isso serve em HTTP puro na porta 80 interna e NÃO emite
+# certificado. O proxy externo encaminha o domínio para cá.
 
-{
-	email {$ACME_EMAIL}
-}
-
-{$DOMAIN} {
+:80 {
 	encode gzip
 
 	# Estáticos do Django (admin, DRF) e mídias enviadas, servidos dos volumes.
@@ -20,12 +19,17 @@
 	}
 
 	# API e painel administrativo vão para o Django (gunicorn).
+	# O proxy externo já terminou o TLS, então informamos o esquema original.
 	handle /api/* {
-		reverse_proxy backend:8000
+		reverse_proxy backend:8000 {
+			header_up X-Forwarded-Proto https
+		}
 	}
 
 	handle /admin/* {
-		reverse_proxy backend:8000
+		reverse_proxy backend:8000 {
+			header_up X-Forwarded-Proto https
+		}
 	}
 
 	# Todo o resto é o SPA (React/Vite), com fallback para index.html.
